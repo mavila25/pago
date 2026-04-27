@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Pago · Sorteos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #F5F5F5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .pw { width: 100%; max-width: 460px; }
+
+    .pc {
+      background: #fff;
+      border: 1px solid #E5E5E5;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    /* Header */
+    .ph {
+      background: #FF4F1F;
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ph-icon {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .ph-name { color: #fff; font-size: 16px; font-weight: 600; letter-spacing: -0.3px; }
+    .ph-sub  { color: rgba(255,255,255,0.75); font-size: 11px; margin-top: 1px; }
+    .ph-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.18);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 11px; font-weight: 600;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    /* Body */
+    .pb { padding: 1.5rem; }
+
+    .demo-banner {
+      background: #FFF4F0;
+      border: 1px solid #FF4F1F;
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 1.25rem;
+      font-size: 12px;
+      color: #CC3A12;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .amount-box {
+      background: #FFF4F0;
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .amt-label   { font-size: 12px; color: #CC3A12; font-weight: 600; margin-bottom: 3px; }
+    .amt-tickets { font-size: 12px; color: #888; margin-top: 3px; }
+    .amt-ref     { font-size: 11px; color: #aaa; margin-top: 3px; }
+    .amt-val     { font-size: 30px; font-weight: 700; color: #FF4F1F; line-height: 1; white-space: nowrap; }
+    .amt-cur     { font-size: 12px; color: #CC3A12; text-align: right; margin-top: 4px; font-weight: 500; }
+
+    /* Card brand icons */
+    .card-icons { display: flex; gap: 6px; margin-bottom: 1.25rem; }
+    .ci {
+      width: 40px; height: 26px;
+      border: 1px solid #E5E5E5;
+      border-radius: 5px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 9px; font-weight: 700;
+      background: #fff;
+    }
+
+    /* Form fields */
+    .fg { margin-bottom: 1rem; }
+    .fl { font-size: 12px; color: #555; margin-bottom: 6px; display: block; font-weight: 500; }
+    .fi {
+      width: 100%;
+      background: #FAFAFA;
+      border: 1.5px solid #E0E0E0;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #1a1a1a;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .fi::placeholder { color: #bbb; }
+    .fi:focus {
+      border-color: #FF4F1F;
+      box-shadow: 0 0 0 3px rgba(255, 79, 31, 0.12);
+      background: #fff;
+    }
+    .fr { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Pay button */
+    .pay-btn {
+      width: 100%;
+      margin-top: 1.25rem;
+      background: #FF4F1F;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: -0.2px;
+    }
+    .pay-btn:hover   { background: #e6431a; }
+    .pay-btn:active  { transform: scale(0.99); }
+    .pay-btn:disabled { background: #ffb49a; cursor: not-allowed; transform: none; }
+
+    .secure-note {
+      font-size: 11px;
+      color: #999;
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .pf {
+      padding: 0.75rem 1.5rem;
+      background: #FAFAFA;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-top: 1px solid #EFEFEF;
+    }
+    .pf-text { font-size: 12px; color: #aaa; }
+
+    /* Success state */
+    .success-state { display: none; text-align: center; padding: 2.5rem 1.5rem; }
+    .success-state.show { display: block; }
+    .si {
+      width: 60px; height: 60px;
+      background: #FFF4F0;
+      border-radius: 50%;
+      margin: 0 auto 1.25rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .st { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 6px; }
+    .ss { font-size: 13px; color: #777; line-height: 1.6; }
+    .reset-btn {
+      display: inline-block;
+      margin-top: 1.5rem;
+      background: transparent;
+      color: #FF4F1F;
+      border: 1.5px solid #FF4F1F;
+      border-radius: 8px;
+      padding: 10px 28px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .reset-btn:hover { background: #FFF4F0; }
+
+    @media (max-width: 480px) {
+      body { padding: 1rem 0.75rem; align-items: flex-start; }
+      .fr  { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pw">
+    <div class="pc">
+
+      <!-- Header -->
+      <div class="ph">
+        <div class="ph-icon">
+          <svg width="20" height="20" viewBox="0 0 18 18" fill="none">
+            <path d="M9 2L11.2 7H17L12.4 10.3 14.2 16 9 12.7 3.8 16 5.6 10.3 1 7H6.8L9 2Z" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <div class="ph-name">Sorteos Demo</div>
+          <div class="ph-sub">Portal de pago seguro</div>
+        </div>
+        <div class="ph-badge">DEMO</div>
+      </div>
+
+      <!-- Form -->
+      <div class="pb" id="form-body">
+        <div class="demo-banner">Entorno de demostración — no se procesarán pagos reales</div>
+
+        <div class="amount-box">
+          <div>
+            <div class="amt-label">Total a pagar</div>
+            <div class="amt-tickets">3 boletos × $500.00 MXN</div>
+            <div class="amt-ref">Ref. #00013677</div>
+          </div>
+          <div>
+            <div class="amt-val">$1,500</div>
+            <div class="amt-cur">MXN</div>
+          </div>
+        </div>
+
+        <div class="card-icons">
+          <div class="ci" style="color:#1a1f71; letter-spacing:-0.5px;">VISA</div>
+          <div class="ci" style="color:#EB001B;">MC</div>
+          <div class="ci" style="color:#2E77BC; font-size:8px;">AMEX</div>
+        </div>
+
+        <div class="fg">
+          <label class="fl">Número de tarjeta</label>
+          <input class="fi" type="text" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCard(this)" autocomplete="cc-number">
+        </div>
+
+        <div class="fr">
+          <div class="fg">
+            <label class="fl">Expiración</label>
+            <input class="fi" type="text" placeholder="MM/AA" maxlength="5" oninput="formatExp(this)" autocomplete="cc-exp">
+          </div>
+          <div class="fg">
+            <label class="fl">CVV</label>
+            <input class="fi" type="text" placeholder="•••" maxlength="3" autocomplete="cc-csc">
+          </div>
+        </div>
+
+        <div class="fg">
+          <label class="fl">Nombre del titular</label>
+          <input class="fi" type="text" placeholder="Como aparece en la tarjeta" autocomplete="cc-name">
+        </div>
+
+        <div class="fg">
+          <label class="fl">Correo electrónico</label>
+          <input class="fi" type="email" placeholder="correo@ejemplo.com" autocomplete="email">
+        </div>
+
+        <button class="pay-btn" id="pay-btn" onclick="simulatePay()">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M11 7V5a3 3 0 0 0-6 0v2H4v7h8V7h-1zm-4-2a1 1 0 0 1 2 0v2H7V5z"/>
+          </svg>
+          Pagar $1,500.00 MXN
+        </button>
+
+        <div class="secure-note">
+          Tu pago será procesado mediante 3D-Secure<br>Por favor mantén abierta esta ventana hasta concluir
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div class="success-state" id="success-body">
+        <div class="si">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M5 13l4 4L19 7" stroke="#FF4F1F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="st">¡Pago completado!</div>
+        <div class="ss">3 boletos · $1,500.00 MXN</div>
+        <div class="ss" style="margin-top:8px;">En producción, el usuario recibiría confirmación por correo electrónico con sus números de boleto asignados.</div>
+        <button class="reset-btn" onclick="resetDemo()">Reiniciar demo</button>
+      </div>
+
+      <!-- Footer -->
+      <div class="pf">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M9 5V4a3 3 0 0 0-6 0v1H2v6h8V5H9zm-3-1a1 1 0 0 1 2 0v1H4V4a1 1 0 0 1 2 0z" fill="#aaa"/>
+        </svg>
+        <span class="pf-text">Pago procesado de manera segura · Demo Getnet</span>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function formatCard(el) {
+      let v = el.value.replace(/\D/g, '').slice(0, 16);
+      el.value = v.replace(/(.{4})/g, '$1 ').trim();
+    }
+
+    function formatExp(el) {
+      let v = el.value.replace(/\D/g, '').slice(0, 4);
+      if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+      el.value = v;
+    }
+
+    function simulatePay() {
+      const btn = document.getElementById('pay-btn');
+      btn.innerHTML = 'Procesando...';
+      btn.disabled = true;
+      setTimeout(function () {
+        document.getElementById('form-body').style.display = 'none';
+        document.getElementById('success-body').classList.add('show');
+      }, 2000);
+    }
+
+    function resetDemo() {
+      document.getElementById('form-body').style.display = 'block';
+      document.getElementById('success-body').classList.remove('show');
+      const btn = document.getElementById('pay-btn');
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M11 7V5a3 3 0 0 0-6 0v2H4v7h8V7h-1zm-4-2a1 1 0 0 1 2 0v2H7V5z"/></svg> Pagar $1,500.00 MXN';
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
